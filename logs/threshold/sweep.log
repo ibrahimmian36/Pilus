@@ -1,0 +1,3 @@
+theorems swept: 93
+axiom union: [propext, Quot.sound, Classical.choice]
+MR SWEEP PASS

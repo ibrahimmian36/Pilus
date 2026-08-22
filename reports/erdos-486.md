@@ -564,6 +564,21 @@ intended problem, in the official repository, surviving multiple edits
 and a refactor. It is also the reason we did not build an fc bridge for
 this audit — one cannot faithfully bridge to a broken statement.
 
+## 5b. The threshold is provably necessary
+
+Section 5 shows that admitting `n = 0` makes the formal-conjectures
+statement contentless. The other guard is independently essential, and we
+have since proved it: with the modulus required positive but the
+activation threshold dropped, the assertion is FALSE. Machine-checked in
+`tools/MRThreshold.lean`, 24 theorems, no `sorry`, axioms exactly the
+standard three, with a namespace sweep covering 93 theorems and a
+`lean4checker` pass over the compiled module.
+
+This settles all four guard combinations, so the analysis in Section 5 is
+complete rather than anecdotal. The claim itself was made by GPT-5.2 and
+endorsed by Tao on 2026-01-11; only the proof is ours, and it confirms
+their assessment that such a counterexample is easy to build.
+
 ## 6. Credit and priority
 
 The mathematics is Shouqiao Wang's, with his disclosed tooling (GPT-5.6

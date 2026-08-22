@@ -92,6 +92,43 @@ That repository's own `erdos_25` — the singleton special case of exactly
 this problem — has both guards right. The general case and its own
 special case currently disagree.
 
+## The activation threshold is provably necessary
+
+The two guards are independently load-bearing, and we now have all four
+combinations settled. Dropping the positivity guard makes the statement
+contentless, as above. Dropping the *threshold* instead, with positivity
+kept, makes the assertion **false**:
+
+```lean
+/-- The assertion with the modulus positive but NO activation threshold. -/
+theorem not_assertion_noThreshold :
+    ¬ ∀ X : (n : ℕ) → Set (ZMod n),
+        ∃ d : ℝ, Erdos486.HasLogDensity (survivorsNoThreshold X) d
+```
+
+Without a threshold a modulus *larger* than `m` still constrains `m`, and
+since `m mod n = m` when `m < n`, one modulus deletes an entire interval
+at a density cost that cancels against the block length. Blocks long on a
+logarithmic scale drive the average to `1/10`; long recovery windows bring
+it back above `22/25`. The construction dies immediately under the real
+threshold, because every modulus it uses exceeds the integers it deletes,
+which is exactly why the real problem is hard and this one is not.
+
+The observation is not ours. It was made by GPT-5.2 and endorsed by
+Terence Tao on the problem page in January 2026. **The proof is ours**, in
+[`tools/MRThreshold.lean`](tools/MRThreshold.lean): 24 theorems, 790
+lines, no `sorry`, every declaration on exactly the three standard axioms,
+and a mechanical sweep of the whole namespace covering 93 theorems. It is
+stated in Wang's own definitions, so the difference from
+`Erdos486Assertion` is exactly the activation condition and nothing else.
+
+| `0 < n` | `n < m` | statement | status |
+|---|---|---|---|
+| no | no | formal-conjectures' `erdos_486` | contentless (machine-checked) |
+| no | yes | threshold-only "fix" | contentless (machine-checked) |
+| yes | no | this development | **false** (machine-checked) |
+| yes | yes | the real problem | resolved by Wang, verified here |
+
 **Wang's theorem resolves the problem as the site states it. It does not
 resolve formal-conjectures' version, which is a different and degenerate
 statement, and it should not be recorded as doing so.**
@@ -108,6 +145,9 @@ statement, and it should not be recorded as doing so.**
 | `tools/MR486Defect.lean` | Four theorems certified against formal-conjectures' own `Set.HasLogDensity`, showing its `erdos_486` is contentless and that the obvious fix still leaks |
 | `fc-fix/486.lean` | The corrected formal-conjectures file, compiling at `735aee07` |
 | `tools/MR486FixCheck.lean` | Machine-checked proof that the fix *closes* the hole: with the `0 < n` guard, row `X 0` is provably never consulted |
+| `tools/MRThreshold.lean` | Our own theorem: with the modulus positive but no activation threshold, the assertion is false. 24 theorems, no `sorry`, standard axioms only; namespace sweep covers 93 theorems |
+| `probes/probe_threshold.py` | Exact-rational check of the threshold construction: block deletion, later-block inertness, and the collateral bound, computed directly at reduced parameters |
+| `logs/threshold/` | Self-audit of our own development: escape scan, axiom manifest, namespace sweep |
 | `probes/probe486.py` | Exact-rational corroboration of the block lemma's constants and the global assembly arithmetic, independent of the Lean development |
 | `pods/pod_build.sh` | The from-source bootstrap: Lean toolchain compiled from source, mathlib rebuilt with no cache, checks re-run, `lean4checker` replay. **Executed 2026-08-02**; transcripts in `logs/pod-gcc/` |
 | `logs/` | The replay, escape scan, per-module `lean4checker` run, probe output, and the defect certificate's axioms |
